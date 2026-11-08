@@ -1,7 +1,7 @@
 {
   "name": "dsh-session-share",
-  "version": "0.1.0",
-  "description": "DSH 会话分享：把任意会话导出成自包含的 HTML 分享页，按轮、按内容（发言 / 思考 / 工具 / 回答）勾选后再导出成品 —— 发给不装 DSH 的人也能直接看。 | Export any DSH session as a self-contained HTML share page with per-turn and per-part selection.",
+  "version": "0.2.0",
+  "description": "DSH 会话分享：把任意会话导出成自包含的 HTML 分享页，按轮、按内容（发言 / 思考 / 工具 / 回答）勾选后再导出成品 —— 发给不装 DSH 的人也能直接看。 | Export any DSH session as a self-contained HTML share page with per-turn and per-part selection. 附带 agent 模式 session_read：把会话读成纯文本（只读、不落盘），供 agent 查历史用。",
   "license": "MIT",
   "type": "module",
   "main": "./lib/index.js",

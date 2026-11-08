@@ -4,8 +4,9 @@
 # dsh-session-share
 
 > **出处**：2026-10-26 从 `plugins\待开发\dsh-session-share\`（立项 + 原型 `session-share.mjs`）起包。
-> **是什么**：把任意 DSH 会话导出成**自包含单文件 HTML 分享页**；页面里按轮、按内容（发言 / 思考 / 工具 / 回答）勾选，再点「导出所选」下载成品。发给**不装 DSH 的人**也能直接双击打开。
-> **状态**：0.1.0，宿主半部 + agent 工具已跑通；**尚未发布 npm / 未装进 profile**。
+> **是什么**：① `share_session`：把任意 DSH 会话导出成**自包含单文件 HTML 分享页**（给人看：按轮、按内容勾选后导出成品）；
+> ② `session_read`：把会话读成**纯文本**（给 agent 自己查历史用：不落盘、不弹浏览器，内容直接返回）。
+> **状态**：0.2.0；2026-10-30 起已 `link:` 进 desktop profile；未发布 npm。
 > **处置**：保留 —— 待装机验证后登记 `plugins\README.md` 与 `DIRS.md`。
 > **关联**：原型与立项见 `plugins\待开发\dsh-session-share\README.md`；同目录 CLI 说明见下。
 
@@ -35,7 +36,22 @@ cd D:\dsh\plugins\dsh-session-share
 3. 勾选后点 **「导出所选」** → 浏览器下载成品 HTML（成品里没有选择面板）
 4. 把这个文件发出去即可
 
-工具参数（agent 用）：`session` / `out` / `title` / `include_reasoning` / `include_tools` / `open`。
+工具参数（share_session）：`session` / `out` / `title` / `include_reasoning` / `include_tools` / `open`。
+
+## 用法（agent 读：给 agent 自己查历史）
+
+`session_read` —— 把任意会话读成纯文本返回（**只读、不落盘、不弹浏览器**）：
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `session` | 当前会话 | 会话 id 或唯一前缀；跨工作区也能读 |
+| `query` | 空 | 只保留包含该子串的条目（不分大小写），等价于先在会话里 grep |
+| `include_tools` | true | 是否带工具调用与结果（参数/结果各截 240/400 字符） |
+| `include_reasoning` | false | 是否带思考块 |
+| `max_chars` | 30000 | 返回字符上限（≤200000）；超出会截断并提示 |
+
+输出形态：`[用户] …` / `[思考] …` / `[助手] …` / `[工具] 名称 参数 → 结果`，块间空行；
+开头三行是标题 / session id / 轮数与条目数（带过滤词时还会回显过滤条件）。
 
 ## CLI（同一份渲染核心，可单独跑）
 
@@ -59,5 +75,16 @@ node lib\share.mjs --no-picker --out D:\x.html   # 直接出成品，不带选�
 ```powershell
 node --check lib\index.js
 node --check lib\share.mjs
-node test\smoke.mjs      # 模块模式 + mock ctx 注册 + 工具真实执行（写到 %TEMP%，不弹浏览器）
+node test\smoke.mjs      # 模块模式 + toPlainText + mock ctx 注册 + 两个工具真实执行（写到 %TEMP%，不弹浏览器）
+# 指定会话：SMOKE_SESSION=<id 前缀> node test\smoke.mjs
 ```
+
+## 实测经验（坑）
+
+- **模块模式必须跳过 argv 解析**（2026-11-08 实战）：`share_session` 在宿主进程里 `await import()` share.mjs，顶层若照常解析
+  `process.argv.slice(2)`，拿到的是 **dsh 宿主自己的启动参数**；又因为调用方已预置 `__DSH_SHARE_OPTS__.session`，
+  第一个宿主参数（runtimeDir）就被当成"多余参数" → `process.exit(2)` → **整个 dsh 宿主被杀**，桌面端弹
+  "应用无法启动或已意外停止"。判据：宿主 stderr 出现 `多余的参数: …app.asar\dsh` + 崩溃日志 `host exited with 2`。
+  修复：模块模式（`__DSH_SHARE_OPTS__ !== undefined`）不解析 argv，只有 CLI 模式读。
+- **agent 需要"读会话"时不要导出 HTML 再 grep**：HTML 带 CSS/JS、默认还会开浏览器；直接用 `session_read`（或同级
+  `session_search` 工具，后者只覆盖当前工作区）。
