@@ -1,6 +1,6 @@
-# dsh-session-share：只有宿主半部（inject: tools），没有客户端半部。
+# dsh-session-slice：只有宿主半部（inject: tools），没有客户端半部。
 # 工具在 Web / TUI / headless 都能注册；页面是导出到磁盘的独立 HTML，不经宿主路由。
 - insert:
-    - id: dsh-session-share
-      name: 'dsh-session-share'
+    - id: dsh-session-slice
+      name: 'dsh-session-slice'
       config: {}

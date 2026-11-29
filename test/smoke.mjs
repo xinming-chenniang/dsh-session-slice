@@ -61,8 +61,9 @@ const written = fs.readFileSync(outFile, 'utf8');
 assert.ok(written.includes('id="picker"'), 'written preview should keep the picker');
 assert.ok(written.includes('data-part="tool"') || written.includes('data-part="answer"'), 'written preview should carry part markers');
 
-/* ④b session_read 真实执行（只返回文本，不写文件） */
-const readResult = await fakeTools.registered.get('session_read').execute({ max_chars: 8000 }, exec);
+/* ④b session_read 真实执行（只返回文本，不写文件）
+   预算给足：最近一个会话可能是「首条就是几千字的调度提示」那种，8000 字会被第一条挤爆。 */
+const readResult = await fakeTools.registered.get('session_read').execute({ max_chars: 200000 }, exec);
 assert.equal(readResult.ok, true, `session_read failed: ${JSON.stringify(readResult)}`);
 assert.ok(readResult.text.startsWith('# '), 'session_read text should start with a header');
 assert.ok(readResult.text.includes('[用户]') || readResult.text.includes('[助手]'), 'session_read should carry message blocks');

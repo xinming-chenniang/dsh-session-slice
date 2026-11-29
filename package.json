@@ -1,7 +1,7 @@
 {
-  "name": "dsh-session-share",
-  "version": "0.2.0",
-  "description": "DSH 会话分享：把任意会话导出成自包含的 HTML 分享页，按轮、按内容（发言 / 思考 / 工具 / 回答）勾选后再导出成品 —— 发给不装 DSH 的人也能直接看。 | Export any DSH session as a self-contained HTML share page with per-turn and per-part selection. 附带 agent 模式 session_read：把会话读成纯文本（只读、不落盘），供 agent 查历史用。",
+  "name": "dsh-session-slice",
+  "version": "0.3.0",
+  "description": "DSH 会话分享（默认脱敏）：把任意会话导出成自包含 HTML 分享页，按轮、按内容（发言 / 思考 / 工具 / 回答）勾选后再导出成品；默认 12 条确定性规则脱敏（家目录、密钥键值、各类令牌），页头显示替换处数。附带 agent 模式 session_read：把会话读成纯文本（只读、不落盘）。 | Export any DSH session as a self-contained HTML share page with per-turn and per-part selection and 12-rule deterministic redaction. Ships an agent-mode session_read that returns plain text without writing files.",
   "license": "MIT",
   "type": "module",
   "main": "./lib/index.js",
@@ -14,9 +14,11 @@
     "cordis.patch.yml",
     "README.md"
   ],
-  "engines": {
-    "node": ">=20"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xinming-chenniang/dsh-session-slice.git"
   },
+  "homepage": "https://github.com/xinming-chenniang/dsh-session-slice#readme",
   "keywords": [
     "dsh",
     "dsh-plugin",
@@ -26,8 +28,12 @@
     "share",
     "export",
     "html",
+    "redaction",
     "cordis"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "dsh": {
     "engines": {
       "dsh": ">=0.2.0-rc.2"
