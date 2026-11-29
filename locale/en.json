@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session share",
+    "description": "Exports any session as a self-contained HTML share page; redaction is on by default (12 deterministic rules) and you pick turns and parts before exporting."
+  }
+}
