@@ -86,5 +86,6 @@ node test\smoke.mjs      # 模块模式 + toPlainText + mock ctx 注册 + 两个
   第一个宿主参数（runtimeDir）就被当成"多余参数" → `process.exit(2)` → **整个 dsh 宿主被杀**，桌面端弹
   "应用无法启动或已意外停止"。判据：宿主 stderr 出现 `多余的参数: …app.asar\dsh` + 崩溃日志 `host exited with 2`。
   修复：模块模式（`__DSH_SHARE_OPTS__ !== undefined`）不解析 argv，只有 CLI 模式读。
+- **别用全局变量给模块传参**（2026-11-29 审计）：旧写法 `globalThis.__DSH_SHARE_OPTS__` 是进程级可变通道，两个 `share_session` 并发时后设的会盖掉先设的。现在把选项编进 `import('./share.mjs?opts=<JSON>')`，每个模块实例读自己的查询串；全局变量只留只读兜底。
 - **agent 需要"读会话"时不要导出 HTML 再 grep**：HTML 带 CSS/JS、默认还会开浏览器；直接用 `session_read`（或同级
   `session_search` 工具，后者只覆盖当前工作区）。
