@@ -10,12 +10,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const SESSION_PREFIX = process.env.SMOKE_SESSION || '378c4307';
+// 默认跟「最近一个会话」走（share.mjs 的 latest），别钉死某个会过期消失的 id；
+// 要测指定会话就设 SMOKE_SESSION=<id 前缀>。
+const SESSION_PREFIX = process.env.SMOKE_SESSION || '';
 
-/* ① share.mjs 模块模式 */
-globalThis.__DSH_SHARE_OPTS__ = { session: SESSION_PREFIX, picker: true, reasoning: true, tools: true, out: '' };
-const { default: result, toPlainText } = await import('../lib/share.mjs?t=' + Date.now());
-delete globalThis.__DSH_SHARE_OPTS__;
+/* ① share.mjs 模块模式：选项走 import 查询串（不再是全局变量） */
+const shareOpts = { session: SESSION_PREFIX, picker: true, reasoning: true, tools: true, out: '' };
+const { default: result, toPlainText } = await import('../lib/share.mjs?opts=' + encodeURIComponent(JSON.stringify(shareOpts)));
 
 assert.ok(result.turns >= 1, 'should have at least one turn');
 assert.ok(result.html.includes('id="picker"'), 'preview should contain the picker');
