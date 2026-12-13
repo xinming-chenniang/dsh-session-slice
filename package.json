@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-slice",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DSH 会话分享（默认脱敏）：把任意会话导出成自包含 HTML 分享页，按轮、按内容（发言 / 思考 / 工具 / 回答）勾选后再导出成品；默认 12 条确定性规则脱敏（家目录、密钥键值、各类令牌），页头显示替换处数。附带 agent 模式 session_read：把会话读成纯文本（只读、不落盘）。 | Export any DSH session as a self-contained HTML share page with per-turn and per-part selection and 12-rule deterministic redaction. Ships an agent-mode session_read that returns plain text without writing files.",
   "license": "MIT",
   "type": "module",
