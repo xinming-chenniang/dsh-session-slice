@@ -1,31 +1,14 @@
 name: ci
 
+# 可复用工作流在 xinming-chenniang/dsh-plugin-workflows（改一处、所有插件仓生效）。
 on:
   push:
     branches: [main]
   pull_request:
 
 jobs:
-  test:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        node: ['20', '22', '24']
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node }}
-      - run: node --version
-      - name: 语法自检
-        run: |
-          node --check lib/index.js
-          node --check lib/redact.mjs
-          node --check lib/share.mjs
-      - name: 单元测试（脱敏）
-        run: node --test test/redact.test.mjs
-      - name: 打包清单（dry-run）
-        run: npm pack --dry-run
+  ci:
+    uses: xinming-chenniang/dsh-plugin-workflows/.github/workflows/ci.yml@main
+    with:
+      test-command: 'node --test test/redact.test.mjs'
+      check-command: 'node --check lib/index.js && node --check lib/redact.mjs && node --check lib/share.mjs'
